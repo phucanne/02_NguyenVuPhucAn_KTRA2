@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Quản lý Phiếu Mượn Sách | Hệ thống Thư viện</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <!-- PHẦN 1: HEADER + NÚT THÊM PHIẾU MƯỢN -->
+        <div class="header">
+            <h1>Quan ly Phieu Muon Sach</h1>
+            <button class="btn-add" onclick="openModal()">+ Them phieu muon</button>
+        </div>
+        <!-- PHẦN 2: THỐNG KÊ (Tổng số, Đang mượn, Đã trả) -->
+        <div class="stats">
+            <div class="stat-card total">
+                <h3>Tong so phieu</h3>
+                <div class="number" id="totalCount">0</div>
+            </div>
+            <div class="stat-card borrowing">
+                <h3>Dang muon</h3>
+                <div class="number" id="borrowingCount">0</div>
+            </div>
+            <div class="stat-card returned">
+                <h3>Da tra</h3>
+                <div class="number" id="returnedCount">0</div>
+            </div>
+        </div>
+        <!-- PHẦN 3: BẢNG HIỂN THỊ DANH SÁCH PHIẾU MƯỢN -->
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Ma phieu</th>
+                        <th>Ho ten nguoi muon</th>
+                        <th>Ma sach</th>
+                        <th>The loai</th>
+                        <th>Ngay muon</th>
+                        <th>Han tra</th>
+                        <th>So dien thoai</th>
+                        <th>Email</th>
+                        <th>Trang thai</th>
+                        <th>Ghi chu</th>
+                        <th>Thao tac</th>
+                    </tr>
+                </thead>
+                <tbody id="borrowList"></tbody>
+            </table>
+        </div>
+    </div>
+    <!-- PHẦN 4: MODAL POPUP - FORM THÊM / SỬA PHIẾU MƯỢN -->
+    <div id="modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modalTitle">Them phieu muon</h2>
+                <span class="close" onclick="closeModal()">&times;</span>
+            </div>
+            <div class="form-body">
+                <form id="borrowForm" onsubmit="return false;">
+                    <!-- Hàng 1: Mã phiếu mượn + Họ tên -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Ma phieu muon <span class="required">*</span></label>
+                            <input type="text" id="borrowId" placeholder="VD: PM-2048">
+                            <span class="error-message" id="borrowIdError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Ho ten nguoi muon <span class="required">*</span></label>
+                            <input type="text" id="fullName" placeholder="Nguyen Van A">
+                            <span class="error-message" id="fullNameError"></span>
+                        </div>
+                    </div>
+                    <!-- Hàng 2: Mã sách + Thể loại -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Ma sach <span class="required">*</span></label>
+                            <input type="text" id="bookCode" placeholder="VD: BK10234">
+                            <span class="error-message" id="bookCodeError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>The loai sach <span class="required">*</span></label>
+                            <select id="category">
+                                <option value="">-- Chon the loai --</option>
+                                <option value="CNTT">CNTT</option>
+                                <option value="Kinh te">Kinh te</option>
+                                <option value="Ngoai ngu">Ngoai ngu</option>
+                                <option value="Ky nang">Ky nang</option>
+                            </select>
+                            <span class="error-message" id="categoryError"></span>
+                        </div>
+                    </div>
+                    <!-- Hàng 3: Ngày mượn + Hạn trả -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Ngay muon <span class="required">*</span></label>
+                            <input type="date" id="borrowDate">
+                            <span class="error-message" id="borrowDateError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Han tra <span class="required">*</span></label>
+                            <input type="date" id="dueDate">
+                            <span class="error-message" id="dueDateError"></span>
+                        </div>
+                    </div>
+                    <!-- Hàng 4: Số điện thoại + Email -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>So dien thoai <span class="required">*</span></label>
+                            <input type="text" id="phone" placeholder="VD: 0912345678">
+                            <span class="error-message" id="phoneError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Email <span class="required">*</span></label>
+                            <input type="email" id="email" placeholder="ten@library.vn">
+                            <span class="error-message" id="emailError"></span>
+                        </div>
+                    </div>
+                    <!-- Hàng 5: Trạng thái + Ghi chú -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Trang thai muon <span class="required">*</span></label>
+                            <select id="status">
+                                <option value="Dang muon">Dang muon</option>
+                                <option value="Da tra">Da tra</option>
+                            </select>
+                            <span class="error-message" id="statusError"></span>
+                        </div>
+                        <div class="form-group">
+                            <label>Ghi chu</label>
+                            <textarea id="notes" rows="2" placeholder="Nhap ghi chu (khong qua 120 ky tu, khong chua HTML)"></textarea>
+                            <span class="error-message" id="notesError"></span>
+                        </div>
+                    </div>
+                    <!-- Nút hành động -->
+                    <div class="form-actions">
+                        <button type="button" class="btn-cancel" onclick="closeModal()">Huy</button>
+                        <button type="button" class="btn-submit" onclick="saveBorrow()">Luu lai</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <script src="main.js"></script>
+</body>
+</html>
